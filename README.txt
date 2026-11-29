@@ -141,18 +141,22 @@ Show or Setup page) can change anything. The Whatnot worker and the Shopify
 app write with the database secret, which skips the rules.
 
 Do these in order, off-stream:
-1. Firebase console > Authentication > Get started > Sign-in method: turn on
-   Email/Password. Users tab > Add user: your email and a strong password.
-2. Open control.html, sign in with that email and password (top right), click
-   "Copy user ID".
+1. Firebase console > Authentication > Sign-in method: turn on Email/Password
+   and/or Google. For email, Users tab > Add user. For Google, check that the
+   site hosting control.html (e.g. your github.io domain) is listed under
+   Authentication > Settings > Authorized domains.
+2. Open control.html, sign in (top right) and click "Copy user ID". Sign out
+   and sign in the other way, and copy that ID too. If both ways give the same
+   ID, use it twice.
 3. Firebase console > gear > Project settings > Service accounts > Database
    secrets > Show. Copy the secret, then:
    - Whatnot worker: in worker/, run `npx wrangler secret put FIREBASE_AUTH`
      and paste it. Open the worker's /health page: firebaseWrite should be ok.
    - Shopify app (Render): set OVERLAY_FIREBASE_AUTH to the same secret.
 4. Firebase console > Realtime Database > Rules: copy the current rules
-   somewhere safe (to undo), paste database.rules.json with both
-   PASTE_YOUR_USER_ID_HERE replaced by your user ID, and Publish.
+   somewhere safe (to undo), paste database.rules.json with
+   PASTE_USER_ID_1 and PASTE_USER_ID_2 replaced by your user IDs (each appears
+   twice), and Publish.
 5. Check: the board still shows in OBS, you can mark a team while signed in,
    and after signing out the page says "Sign in to make changes".
 To undo, paste the old rules back and Publish.
