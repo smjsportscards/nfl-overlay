@@ -132,3 +132,27 @@ Facecam frame:
   LIVE tag and your name. "Logo graphics" (default) drops the LIVE tag and fills
   the frame with a logo reel that rotates every 7 seconds: logo, wordmark,
   "Now breaking" with your break title/details, and a Follow message.
+
+Locking down the database
+-------------------------
+Until this is done, anyone with the database URL can change the board. After
+it, the OBS sources still read freely, but only you (signed in on the Live
+Show or Setup page) can change anything. The Whatnot worker and the Shopify
+app write with the database secret, which skips the rules.
+
+Do these in order, off-stream:
+1. Firebase console > Authentication > Get started > Sign-in method: turn on
+   Email/Password. Users tab > Add user: your email and a strong password.
+2. Open control.html, sign in with that email and password (top right), click
+   "Copy user ID".
+3. Firebase console > gear > Project settings > Service accounts > Database
+   secrets > Show. Copy the secret, then:
+   - Whatnot worker: in worker/, run `npx wrangler secret put FIREBASE_AUTH`
+     and paste it. Open the worker's /health page: firebaseWrite should be ok.
+   - Shopify app (Render): set OVERLAY_FIREBASE_AUTH to the same secret.
+4. Firebase console > Realtime Database > Rules: copy the current rules
+   somewhere safe (to undo), paste database.rules.json with both
+   PASTE_YOUR_USER_ID_HERE replaced by your user ID, and Publish.
+5. Check: the board still shows in OBS, you can mark a team while signed in,
+   and after signing out the page says "Sign in to make changes".
+To undo, paste the old rules back and Publish.
