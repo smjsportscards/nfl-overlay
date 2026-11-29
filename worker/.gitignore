@@ -2,3 +2,4 @@ node_modules/
 .wrangler/
 .dev.vars
 stream-deck-links.txt
+.worker-url
