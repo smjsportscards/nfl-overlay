@@ -1,4 +1,7 @@
 name = "smj-whatnot"
+# Pin deploys to "Hello@smjsportscards.com's Account". Without this, wrangler
+# deploys to whichever Cloudflare account is logged in.
+account_id = "650bcc99cfd8f28c9cf79bad2568034a"
 main = "src/index.js"
 compatibility_date = "2025-06-01"
 
