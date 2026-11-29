@@ -1,0 +1,13 @@
+{
+  "rules": {
+    "smjOverlay": {
+      ".write": "auth != null && (auth.uid === 'PASTE_USER_ID_1' || auth.uid === 'PASTE_USER_ID_2')",
+      "current": {
+        ".read": true
+      },
+      "whatnot": {
+        ".read": "auth != null && (auth.uid === 'PASTE_USER_ID_1' || auth.uid === 'PASTE_USER_ID_2')"
+      }
+    }
+  }
+}

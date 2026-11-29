@@ -94,3 +94,14 @@ body{padding:0 22px 22px}
 .toggle-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}
 .toggle-row>span{font-weight:800;font-size:14px;color:#c9d4ee;flex:none}
 .toggle-row .buttons{justify-content:flex-end}
+
+/* ---------- sign-in (js/auth.js) ---------- */
+.auth-box{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.auth-box input{display:inline-block;width:180px;margin:0;padding:9px 12px;font-size:14px;border-radius:12px}
+.auth-box button{padding:9px 14px;font-size:14px}
+.auth-box .auth-out,.auth-box .auth-in{display:flex;align-items:center;gap:8px}
+.auth-box .auth-in,.auth-box.signed-in .auth-out{display:none}
+.auth-box.signed-in .auth-in{display:flex}
+.auth-msg{font-size:13px;font-weight:700;color:#b8def5}
+.auth-msg.bad{color:#ff7f91}
+.auth-msg:empty{display:none}
