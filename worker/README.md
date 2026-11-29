@@ -35,15 +35,15 @@ In Terminal:
 
     cd path/to/nfl-overlay/worker
     npm install
-    npx wrangler login          # opens the browser, sign in to Cloudflare
+    npx wrangler login          # sign in as hello@smjsportscards.com
     npx wrangler deploy
 
 The last line prints your helper's address, something like
-`https://smj-whatnot.YOURNAME.workers.dev`. Open it in a browser: it should say
+`https://smj-whatnot.smjsportscards.workers.dev`. Open it in a browser: it should say
 "SMJ Whatnot helper is running."
 
 To check the keys are in and it can reach Whatnot and Firebase, open
-`https://smj-whatnot.YOURNAME.workers.dev/health`. Every line should say
+`https://smj-whatnot.smjsportscards.workers.dev/health`. Every line should say
 `ok`/`true`, and `ready` should be `true`.
 
 Then store the Whatnot key (paste it when asked):
@@ -54,7 +54,7 @@ Then store the Whatnot key (paste it when asked):
 
 1. Back in https://www.whatnot.com/dashboard/developer, go to **Webhooks**.
 2. Add the address from step 2 with `/whatnot/webhook` on the end, e.g.
-   `https://smj-whatnot.YOURNAME.workers.dev/whatnot/webhook`
+   `https://smj-whatnot.smjsportscards.workers.dev/whatnot/webhook`
 3. Pick the topics **orders.created** and **shows.started**.
 4. Copy the webhook's signing secret (starts with `wn_wh_`) and store it:
 
@@ -89,7 +89,7 @@ press while an animation is still playing is ignored.
 Set it up once (makes the key, saves it on Cloudflare, writes your links to
 `stream-deck-links.txt` in this folder, which stays out of git):
 
-    npm run stream-deck -- https://smj-whatnot.YOURNAME.workers.dev
+    npm run stream-deck -- https://smj-whatnot.smjsportscards.workers.dev
 
 (use your helper's address from step 2; later runs remember it). Then in the Stream Deck app: drag **System → Website** onto a key, paste a
 link, and tick **GET request in background**. Run the command again to change
