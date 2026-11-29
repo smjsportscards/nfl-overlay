@@ -89,9 +89,9 @@ press while an animation is still playing is ignored.
 Set it up once (makes the key, saves it on Cloudflare, writes your links to
 `stream-deck-links.txt` in this folder, which stays out of git):
 
-    npm run stream-deck
+    npm run stream-deck -- https://smj-whatnot.YOURNAME.workers.dev
 
-Then in the Stream Deck app: drag **System → Website** onto a key, paste a
+(use your helper's address from step 2; later runs remember it). Then in the Stream Deck app: drag **System → Website** onto a key, paste a
 link, and tick **GET request in background**. Run the command again to change
 the key (old links stop working).
 

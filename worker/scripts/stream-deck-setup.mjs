@@ -2,15 +2,22 @@
 // Cloudflare (as the TRIGGER_KEY secret) and writes the links you paste into
 // the Stream Deck app to stream-deck-links.txt (kept out of git).
 // Run again any time to replace the key; old links stop working.
-//   npm run stream-deck
+//   npm run stream-deck -- https://smj-whatnot.YOURNAME.workers.dev
+// (the address `npx wrangler deploy` printed). It's remembered in
+// .worker-url (kept out of git), so later runs can leave it off.
 import { randomBytes } from "node:crypto";
 import { execFileSync } from "node:child_process";
-import { writeFileSync, readFileSync } from "node:fs";
+import { writeFileSync, readFileSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const here = (p) => fileURLToPath(new URL(p, import.meta.url));
-const name = (readFileSync(here("../wrangler.toml"), "utf8").match(/^name\s*=\s*"([^"]+)"/m) || [])[1] || "smj-whatnot";
-const base = (process.argv[2] || `https://${name}.stevewagner.workers.dev`).replace(/\/$/, "");
+const saved = existsSync(here("../.worker-url")) ? readFileSync(here("../.worker-url"), "utf8").trim() : "";
+const base = (process.argv[2] || saved).replace(/\/$/, "");
+if (!/^https:\/\/[^/]+$/.test(base)) {
+  console.error("Give the helper's address, e.g.\n  npm run stream-deck -- https://smj-whatnot.YOURNAME.workers.dev");
+  process.exit(1);
+}
+writeFileSync(here("../.worker-url"), base + "\n");
 const key = randomBytes(18).toString("base64url");
 
 execFileSync("npx", ["wrangler", "secret", "put", "TRIGGER_KEY"], { input: key, stdio: ["pipe", "inherit", "inherit"], cwd: here("..") });
