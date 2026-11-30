@@ -166,7 +166,8 @@ momentTitle=document.getElementById("momentTitle"),
 momentSparks=document.getElementById("momentSparks");
 let momentTimer=null,lastMomentAt=null;
 // Stomp when the graphic lands, swoosh as it flies off.
-const SFX=momentEl?{stomp:new Audio("assets/sounds/stomp.wav"),swoosh:new Audio("assets/sounds/swoosh.wav")}:{};
+// Fire: flames catching and crackling around the frame.
+const SFX=momentEl?{stomp:new Audio("assets/sounds/stomp.wav"),swoosh:new Audio("assets/sounds/swoosh.wav"),fire:new Audio("assets/sounds/fire.wav")}:{};
 Object.values(SFX).forEach(a=>{a.preload="auto"});
 const STOMP_AT=600,SWOOSH_AT=3560; // ms into the animation (see gmCard / gmFlash in style.css)
 let soundTimers=[];
@@ -213,6 +214,15 @@ function playMoment(id){
 }
 window.playMoment=playMoment; // handy for testing from the browser console
 
+// ---------- Fire (big hits) ----------
+let lastFireAt=null;
+function playFireEffect(){
+  if(!window.playFire||!momentEl)return;
+  window.playFire();
+  playSound("fire",.9);
+}
+window.testFire=playFireEffect;
+
 render();
 fitTicker();
 
@@ -232,6 +242,9 @@ if(window.SMJFIREBASE_READY&&window.smjDB){
     const mAt=data.moment&&data.moment.at;
     if(mAt&&mAt!==lastMomentAt&&!firstSnapshot)playMoment(data.moment.id);
     lastMomentAt=mAt||lastMomentAt;
+    const fAt=data.fire&&data.fire.at;
+    if(fAt&&fAt!==lastFireAt&&!firstSnapshot)playFireEffect();
+    lastFireAt=fAt||lastFireAt;
     firstSnapshot=false;
   },err=>console.error(err));
 }else{

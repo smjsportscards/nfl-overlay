@@ -133,6 +133,18 @@ function triggerMoment(id){
   setTimeout(()=>{momentCooldown=false;document.querySelectorAll(".moment-btn").forEach(b=>b.disabled=false)},4600);
 }
 
+// Fire: flames around the whole overlay frame for a big hit (js/fire.js).
+let fireCooldown=false;
+function triggerFire(){
+  if(fireCooldown)return;
+  const at=(window.firebase&&firebase.database&&firebase.database.ServerValue)?firebase.database.ServerValue.TIMESTAMP:Date.now();
+  if(ref)ref.child("fire").set({at}).then(()=>setCmd("🔥 Fire!","ok"));
+  fireCooldown=true;
+  const b=document.getElementById("fireBtn");if(b)b.disabled=true;
+  setTimeout(()=>{fireCooldown=false;if(b)b.disabled=false},5200);
+}
+on("fireBtn","click",triggerFire);
+
 function renderMomentButtons(){
   const wrap=document.getElementById("momentButtons");
   if(!wrap)return;
@@ -170,6 +182,7 @@ on("hearSoundBtn","click",()=>{
   const play=name=>new Audio(`assets/sounds/${name}.wav`).play().catch(()=>{});
   play("stomp");
   setTimeout(()=>play("swoosh"),1800);
+  setTimeout(()=>play("fire"),3200);
 });
 
 document.querySelectorAll("[data-facecam]").forEach(b=>b.addEventListener("click",()=>{
@@ -187,10 +200,10 @@ const SOURCES=[
   ["Spot board · 4 rows","board-4-rows.html",1080,680,"The full-size team board, always 4 rows"],
   ["Spot board · 3 rows","board-3-rows.html",1080,402,"Always 3 rows. Leaves room for the top overlay above it"],
   ["Spot board · 2 rows","board-2-rows.html",1080,252,"The compact board, always 2 rows"],
-  ["Animations","animations.html",1080,1920,"The SOLD team takeover on every sale, plus Spin 2 Choose 1 and Stash or Pass, all in the middle of the screen. Put it on top of your other sources"],
+  ["Animations","animations.html",1080,1920,"The SOLD team takeover on every sale, Spin 2 Choose 1 and Stash or Pass in the middle of the screen, and Fire around the whole frame. Put it on top of your other sources"],
   ["Ticker","ticker.html",1080,72,"Scrolling LIVE ticker"],
   ["Socials","socials.html",420,80,"Rotates through your handles"],
-  ["All-in-one (phone)","index-1080x1920.html",1080,1920,"Board, ticker, takeover and animations together"]
+  ["All-in-one (phone)","index-1080x1920.html",1080,1920,"Board, ticker, takeover, animations and Fire together"]
 ];
 (function renderSources(){
   const base=location.href.replace(/[^/]*([?#].*)?$/,"");

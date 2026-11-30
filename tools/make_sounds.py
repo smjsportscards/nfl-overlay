@@ -2,9 +2,11 @@
 
   stomp.wav  - deep, heavy stomp that hits when the graphic lands
   swoosh.wav - air swoosh for the fly-away at the end
+  fire.wav   - flames catching around the frame: a soft whoomph, a burning
+               roar and wood-fire crackles (the Fire button)
 
-Both are synthesized (no samples), so they are ours to use. Run:
-  python3 tools/make_sounds.py          (both)
+All are synthesized (no samples), so they are ours to use. Run:
+  python3 tools/make_sounds.py          (all)
   python3 tools/make_sounds.py stomp    (just one)
 Needs numpy only.
 """
@@ -143,6 +145,78 @@ def swoosh():
     write("swoosh.wav", left * fade, right * fade, -1.0)
 
 
+def fire():
+    """Flames catching around the frame. A soft whoomph as the fire lights
+    (t=0, the page plays it as the flames ignite), a warm burning roar with
+    crackles over it, then it dies away with the flames at about 4s."""
+    global rng
+    rng = np.random.default_rng(23)
+    dur = 4.3
+    t = t_axis(dur)
+    n = len(t)
+
+    # overall shape: lights fast, burns, fades with the flames (3.0s -> 4.2s)
+    body_env = np.clip(t / 0.12, 0, 1) ** 1.5 * np.clip((4.2 - t) / 1.2, 0, 1) ** 1.4
+
+    # the whoomph: a swell of dark air plus a soft low thump, no click
+    swell = onepole_lp(onepole_lp(rng.standard_normal(n), 380), 380)
+    swell *= np.clip(t / 0.07, 0, 1) ** 2 * np.exp(-np.maximum(t - 0.07, 0) / 0.32)
+    swell /= np.max(np.abs(swell))
+    f_thump = 48 + 50 * np.exp(-t / 0.08)
+    thump = np.sin(2 * np.pi * np.cumsum(f_thump) / SR)
+    thump *= np.clip(t / 0.02, 0, 1) * np.exp(-t / 0.25)
+    whoomph = 0.9 * swell + 0.55 * thump
+
+    # the roar: band-limited noise that breathes like a real fire
+    def breathing(seed_hz):
+        lfo = onepole_lp(rng.standard_normal(n), seed_hz)
+        lfo /= np.max(np.abs(lfo))
+        return 0.7 + 0.3 * lfo
+
+    roar_l = svf_bandpass(rng.standard_normal(n), 520, 0.7) * breathing(3)
+    roar_r = svf_bandpass(rng.standard_normal(n), 560, 0.7) * breathing(3)
+    rumble = onepole_lp(onepole_lp(rng.standard_normal(n), 140), 140) * breathing(1.5)
+    hiss = svf_bandpass(rng.standard_normal(n), 3200, 0.9)
+    norm = lambda x: x / np.max(np.abs(x))
+    roar_l = 0.55 * norm(roar_l) + 0.45 * norm(rumble) + 0.08 * norm(hiss)
+    roar_r = 0.55 * norm(roar_r) + 0.45 * norm(rumble) + 0.08 * norm(hiss[::-1])
+
+    # crackles: short snaps of bright noise scattered across the stereo field,
+    # busiest while the fire is at its height
+    crack_l = np.zeros(n)
+    crack_r = np.zeros(n)
+    tcur = 0.05
+    while tcur < 4.0:
+        tcur += rng.exponential(1 / 34)
+        i = int(tcur * SR)
+        if i >= n:
+            break
+        dens = body_env[i]
+        if rng.random() > dens:
+            continue
+        length = int(SR * rng.uniform(0.002, 0.012))
+        tt = np.arange(length) / SR
+        snap = rng.standard_normal(length) * np.exp(-tt / rng.uniform(0.0008, 0.004))
+        snap -= onepole_lp(snap, 1800)  # bright, not boomy
+        amp = rng.uniform(0.15, 1.0) ** 2 * (1.6 if rng.random() < 0.08 else 1.0)
+        pan = rng.uniform(-0.9, 0.9)
+        ang = (pan + 1) * np.pi / 4
+        end = min(n, i + length)
+        crack_l[i:end] += amp * np.cos(ang) * snap[: end - i]
+        crack_r[i:end] += amp * np.sin(ang) * snap[: end - i]
+    cmax = max(np.max(np.abs(crack_l)), np.max(np.abs(crack_r)))
+    crack_l /= cmax
+    crack_r /= cmax
+
+    left = 0.75 * whoomph + 0.5 * roar_l * body_env + 0.42 * crack_l
+    right = 0.75 * whoomph + 0.5 * roar_r * body_env + 0.42 * crack_r
+    left = np.tanh(1.4 * left)
+    right = np.tanh(1.4 * right)
+    fade = np.clip((dur - t) / 0.2, 0, 1) * np.clip(t / 0.003, 0, 1)
+    # a little quieter than the stomp so it sits under the host's voice
+    write("fire.wav", left * fade, right * fade, -3.0)
+
+
 if __name__ == "__main__":
-    for name in sys.argv[1:] or ["stomp", "swoosh"]:
-        {"stomp": stomp, "swoosh": swoosh}[name]()
+    for name in sys.argv[1:] or ["stomp", "swoosh", "fire"]:
+        {"stomp": stomp, "swoosh": swoosh, "fire": fire}[name]()
