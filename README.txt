@@ -160,3 +160,13 @@ Do these in order, off-stream:
 5. Check: the board still shows in OBS, you can mark a team while signed in,
    and after signing out the page says "Sign in to make changes".
 To undo, paste the old rules back and Publish.
+
+Fire (big hits):
+- Live Show > Animations > FIRE: flames catch at the bottom of the frame, race up
+  both sides and across the top, burn around the whole outline with drifting
+  embers, then die down (about 5 seconds). Plays on the Animations source and the
+  all-in-one page, above everything else.
+- Sound: a soft whoomph, a burning roar and crackles (assets/sounds/fire.wav). It
+  follows the same Setup > Animation Sound switch as the stomp + swoosh.
+- Drawn in code in js/fire.js (timings and flame sizes at the top of that file).
+  To test from the overlay's browser console: testFire()
