@@ -79,6 +79,7 @@ so a Stream Deck key can fire them:
 |---|---|
 | `/go/spin-2-choose-1` | plays Spin 2 Choose 1 |
 | `/go/stash-or-pass` | plays Stash or Pass |
+| `/go/fire` | Fire: flames around the whole frame |
 | `/go/automark-toggle` (or `automark-on`, `automark-off`) | Whatnot Auto-mark |
 | `/go/undo-last` | makes the last sold team available again |
 
