@@ -154,7 +154,7 @@ test("Stream Deck links go to the owner-only part of Firebase, never to open rul
   const res = await publish(key);
   assert.equal(res.status, 200);
   const links = db.smjOverlay.whatnot.streamDeck.links;
-  assert.deepEqual(links.map((l) => l.action), ["spin-2-choose-1", "stash-or-pass", "automark-toggle", "undo-last"]);
+  assert.deepEqual(links.map((l) => l.action), ["spin-2-choose-1", "stash-or-pass", "fire", "automark-toggle", "undo-last"]);
   assert.equal(links[0].url, `https://w.test/go/spin-2-choose-1?key=${key}`);
 
   // Open rules: refuse, and write nothing.
@@ -165,4 +165,16 @@ test("Stream Deck links go to the owner-only part of Firebase, never to open rul
   assert.equal(res2.status, 500);
   assert.match((await res2.json()).error, /Lock the database down/);
   assert.equal(open.smjOverlay?.whatnot?.streamDeck, undefined);
+});
+
+test("Stream Deck Fire: plays once, ignores a second press while burning", async () => {
+  const db = {};
+  fakeBackends(db, {});
+  const e = { ...env, TRIGGER_KEY: "k" };
+  const go = async () => (await worker.fetch(new Request("https://w.test/go/fire?key=k"), e, { waitUntil() {} })).json();
+  assert.equal((await go()).did, "fire!");
+  const at = db.smjOverlay.current.fire.at;
+  assert.ok(at > 0);
+  assert.match((await go()).did, /ignored/);
+  assert.equal(db.smjOverlay.current.fire.at, at);
 });

@@ -90,6 +90,7 @@ export default {
 
 // ---------- Stream Deck triggers ----------
 const MOMENT_COOLDOWN_MS = 4600; // same as the Live Show buttons: a double press doesn't queue it twice
+const FIRE_COOLDOWN_MS = 5200; // same as the Fire button
 
 export async function trigger(env, action) {
   if (MOMENTS.includes(action)) {
@@ -100,6 +101,16 @@ export async function trigger(env, action) {
     // a new timestamp is what tells the overlays to play it
     await fb(env, "PUT", env.OVERLAY_PATH + "/moment", { id: action, at: Date.now() });
     return { ok: true, did: `playing ${action}` };
+  }
+
+  if (action === "fire") {
+    const last = await fb(env, "GET", env.OVERLAY_PATH + "/fire");
+    if (last?.at && Date.now() - last.at < FIRE_COOLDOWN_MS) {
+      return { ok: true, did: "ignored, fire is still burning" };
+    }
+    // same write as the Live Show Fire button: a new timestamp plays it
+    await fb(env, "PUT", env.OVERLAY_PATH + "/fire", { at: Date.now() });
+    return { ok: true, did: "fire!" };
   }
 
   if (action === "automark-on" || action === "automark-off" || action === "automark-toggle") {
@@ -121,7 +132,7 @@ export async function trigger(env, action) {
     return { ok: true, did: `${abbr.toUpperCase()} is available again` };
   }
 
-  return { ok: false, error: `unknown action "${action}"`, actions: [...MOMENTS, "automark-on", "automark-off", "automark-toggle", "undo-last"] };
+  return { ok: false, error: `unknown action "${action}"`, actions: [...MOMENTS, "fire", "automark-on", "automark-off", "automark-toggle", "undo-last"] };
 }
 
 // Saves the links under smjOverlay/whatnot/streamDeck. The database rules let
