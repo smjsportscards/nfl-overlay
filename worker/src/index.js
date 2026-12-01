@@ -16,7 +16,6 @@
 import { LEAGUES, MOMENTS } from "./teams.js";
 import { matchTeam, isSkippable, buyerName, pricePaid } from "./match.js";
 import { verifyWebhook } from "./verify.js";
-import { STREAM_DECK_LINKS, linkUrl } from "./stream-deck.js";
 
 const API = "https://api.whatnot.com/seller-api/rest/v2";
 const LOG_KEEP = 40;
@@ -35,27 +34,15 @@ export default {
       return Response.json(await health(env), { headers: { "cache-control": "no-store" } });
     }
 
-    // Stream Deck buttons: /go/<action>?key=<TRIGGER_KEY>
+    // Stream Deck buttons: /go/<action>?key=<key>. The key is the one the
+    // Setup page made (saved in Firebase, owner-only) or the TRIGGER_KEY secret.
     if ((request.method === "GET" || request.method === "POST") && url.pathname.startsWith("/go/")) {
-      if (!env.TRIGGER_KEY || !safeEqual(url.searchParams.get("key") || "", env.TRIGGER_KEY)) {
+      if (!(await keyOk(env, url.searchParams.get("key") || ""))) {
         return Response.json({ ok: false, error: "wrong or missing key" }, { status: 403 });
       }
       const action = decodeURIComponent(url.pathname.slice(4)).replace(/\/+$/, "");
       try {
         return Response.json(await trigger(env, action), { headers: { "cache-control": "no-store" } });
-      } catch (e) {
-        return Response.json({ ok: false, error: String(e.message || e) }, { status: 500 });
-      }
-    }
-
-    // Put the Stream Deck links where the signed-in Setup page can read them.
-    // `npm run stream-deck` calls this right after saving the key.
-    if (request.method === "POST" && url.pathname === "/stream-deck/publish") {
-      if (!env.TRIGGER_KEY || !safeEqual(url.searchParams.get("key") || "", env.TRIGGER_KEY)) {
-        return Response.json({ ok: false, error: "wrong or missing key" }, { status: 403 });
-      }
-      try {
-        return Response.json(await publishLinks(env, url.origin), { headers: { "cache-control": "no-store" } });
       } catch (e) {
         return Response.json({ ok: false, error: String(e.message || e) }, { status: 500 });
       }
@@ -135,18 +122,13 @@ export async function trigger(env, action) {
   return { ok: false, error: `unknown action "${action}"`, actions: [...MOMENTS, "fire", "automark-on", "automark-off", "automark-toggle", "undo-last"] };
 }
 
-// Saves the links under smjOverlay/whatnot/streamDeck. The database rules let
-// only the signed-in owner read smjOverlay/whatnot, so the key stays private.
-// If the rules are still open to everyone, refuse rather than leak the key.
-export async function publishLinks(env, origin) {
-  const probe = await fetch(`${env.FIREBASE_URL.replace(/\/$/, "")}/${env.WHATNOT_PATH}/settings.json`);
-  if (probe.ok) {
-    throw new Error("Firebase lets anyone read smjOverlay/whatnot, so the links would be public. " +
-      "Lock the database down first (README.txt, \"Locking down the database\"), then run this again.");
-  }
-  const links = STREAM_DECK_LINKS.map(([label, action]) => ({ label, action, url: linkUrl(origin, action, env.TRIGGER_KEY) }));
-  await fb(env, "PUT", env.WHATNOT_PATH + "/streamDeck", { links, at: Date.now() });
-  return { ok: true, did: `published ${links.length} Stream Deck links to the Setup page` };
+// The Setup page makes a random key when you sign in and saves it at
+// smjOverlay/whatnot/streamDeck/key, which only the owner can read or change.
+async function keyOk(env, given) {
+  if (!given) return false;
+  if (env.TRIGGER_KEY && safeEqual(given, env.TRIGGER_KEY)) return true;
+  const saved = await fb(env, "GET", env.WHATNOT_PATH + "/streamDeck/key").catch(() => null);
+  return typeof saved === "string" && saved.length >= 16 && safeEqual(given, saved);
 }
 
 function safeEqual(a, b) {

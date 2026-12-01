@@ -87,24 +87,14 @@ Any other animation id in `js/moments.js` works too. Each link needs
 `?key=...`, a private key, so nobody else can trigger your overlay. A second
 press while an animation is still playing is ignored.
 
-Set it up once (makes the key, saves it on Cloudflare, writes your links to
-`stream-deck-links.txt` in this folder, which stays out of git):
-
-    npm run stream-deck -- https://smj-whatnot.smjsportscards.workers.dev
-
-(use your helper's address from step 2; later runs remember it). The links
-then show on the **Setup** page under **Stream Deck Buttons**, with a Copy
-button for each, once you sign in. They're saved under `smjOverlay/whatnot`,
-which only the signed-in owner can read, and the helper refuses to save them if
-your Firebase rules are still open to everyone.
-
-Already made a key before the Setup page had them? Run
-`npm run stream-deck -- --keep` to put the same links there without changing
-your buttons.
+The links are on the **Setup** page under **Stream Deck Buttons**, with a Copy
+button for each, once you sign in. The first time you sign in, the page makes
+the private key and saves it under `smjOverlay/whatnot/streamDeck`, which only
+the signed-in owner can read or change. **Make new links** on that page
+replaces the key (old links stop working).
 
 In the Stream Deck app: drag **System → Website** onto a key, paste a link, and
-tick **GET request in background**. Run `npm run stream-deck` again to change
-the key (old links stop working).
+tick **GET request in background**.
 
 ## Day to day
 
@@ -123,13 +113,13 @@ the key (old links stop working).
 |---|---|
 | `WHATNOT_TOKEN` | Whatnot personal access token (read:orders, read:shows) |
 | `WHATNOT_WEBHOOK_SECRET` | Webhook signing secret from the Whatnot dashboard |
-| `TRIGGER_KEY` | Private key for the Stream Deck links (set by `npm run stream-deck`) |
+| `TRIGGER_KEY` | Optional. An extra Stream Deck key; the Setup page's key works without it |
 | `FIREBASE_AUTH` | Optional. Only needed if you lock down your Firebase rules later |
 
 Firebase data the helper uses, under `smjOverlay/whatnot`: `settings`
 (enabled, enabledAt), `log` (last 40 sales it saw), `orders` (order ids
 already handled, so nothing is marked twice), `streamDeck` (the Stream Deck
-links shown on the Setup page).
+key the Setup page made).
 
 ## Tests
 

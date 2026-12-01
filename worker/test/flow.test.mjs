@@ -132,39 +132,16 @@ test("Stream Deck triggers: key check, animations with cooldown, auto-mark, undo
   assert.equal(bad.body.ok, false);
 });
 
-test("Stream Deck links go to the owner-only part of Firebase, never to open rules", async () => {
-  const key = "k_123";
-  const e = { ...env, TRIGGER_KEY: key };
-  const publish = (k) => worker.fetch(new Request(`https://w.test/stream-deck/publish?key=${k}`, { method: "POST" }), e, { waitUntil() {} });
-
-  // Locked-down rules: an unsigned read of smjOverlay/whatnot is refused.
-  const db = {};
+test("Stream Deck: the key the Setup page saved in Firebase works", async () => {
+  const saved = "pageMadeKey_0123456789";
+  const db = { smjOverlay: { whatnot: { streamDeck: { key: saved } } } };
   fakeBackends(db, {});
-  const fakeFetch = globalThis.fetch;
-  globalThis.fetch = async (url, opt = {}) => {
-    const u = new URL(url);
-    if (u.origin === FB && !u.searchParams.has("auth") && (opt.method || "GET") === "GET" && u.pathname.includes("/whatnot/")) {
-      return new Response('{"error":"Permission denied"}', { status: 401 });
-    }
-    return fakeFetch(url, opt);
-  };
-  e.FIREBASE_AUTH = "secret";
-
-  assert.equal((await publish("nope")).status, 403);
-  const res = await publish(key);
-  assert.equal(res.status, 200);
-  const links = db.smjOverlay.whatnot.streamDeck.links;
-  assert.deepEqual(links.map((l) => l.action), ["spin-2-choose-1", "stash-or-pass", "fire", "automark-toggle", "undo-last"]);
-  assert.equal(links[0].url, `https://w.test/go/spin-2-choose-1?key=${key}`);
-
-  // Open rules: refuse, and write nothing.
-  const open = {};
-  fakeBackends(open, {});
-  delete e.FIREBASE_AUTH;
-  const res2 = await publish(key);
-  assert.equal(res2.status, 500);
-  assert.match((await res2.json()).error, /Lock the database down/);
-  assert.equal(open.smjOverlay?.whatnot?.streamDeck, undefined);
+  const go = (k) => worker.fetch(new Request(`https://w.test/go/undo-last?key=${k}`), env, { waitUntil() {} });
+  assert.equal((await go(saved)).status, 200);
+  assert.equal((await go("wrongKey_0123456789xx")).status, 403);
+  assert.equal((await go("")).status, 403);
+  db.smjOverlay.whatnot.streamDeck = {};
+  assert.equal((await go(saved)).status, 403);
 });
 
 test("Stream Deck Fire: plays once, ignores a second press while burning", async () => {
