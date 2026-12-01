@@ -91,8 +91,18 @@ Set it up once (makes the key, saves it on Cloudflare, writes your links to
 
     npm run stream-deck -- https://smj-whatnot.smjsportscards.workers.dev
 
-(use your helper's address from step 2; later runs remember it). Then in the Stream Deck app: drag **System → Website** onto a key, paste a
-link, and tick **GET request in background**. Run the command again to change
+(use your helper's address from step 2; later runs remember it). The links
+then show on the **Setup** page under **Stream Deck Buttons**, with a Copy
+button for each, once you sign in. They're saved under `smjOverlay/whatnot`,
+which only the signed-in owner can read, and the helper refuses to save them if
+your Firebase rules are still open to everyone.
+
+Already made a key before the Setup page had them? Run
+`npm run stream-deck -- --keep` to put the same links there without changing
+your buttons.
+
+In the Stream Deck app: drag **System → Website** onto a key, paste a link, and
+tick **GET request in background**. Run `npm run stream-deck` again to change
 the key (old links stop working).
 
 ## Day to day
@@ -117,7 +127,8 @@ the key (old links stop working).
 
 Firebase data the helper uses, under `smjOverlay/whatnot`: `settings`
 (enabled, enabledAt), `log` (last 40 sales it saw), `orders` (order ids
-already handled, so nothing is marked twice).
+already handled, so nothing is marked twice), `streamDeck` (the Stream Deck
+links shown on the Setup page).
 
 ## Tests
 

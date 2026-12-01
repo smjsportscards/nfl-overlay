@@ -49,6 +49,7 @@ button.ghost{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,
 .wn-status{color:#9fdcff;font-size:14px}
 .wn-log{display:grid;gap:8px}
 .wn-empty{color:#7fa8c9;font-size:14px}
+.deck-empty{color:#7fa8c9;font-size:14px;margin:0}
 .wn-row{display:grid;grid-template-columns:72px 1fr auto;align-items:center;gap:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-left:4px solid #7fa8c9;border-radius:14px;padding:10px 12px}
 .wn-row.marked{border-left-color:#3ddc97}
 .wn-row.nomatch,.wn-row.error{border-left-color:#ffb300}
